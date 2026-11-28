@@ -1,0 +1,38 @@
+#include "BallBase.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetMathLibrary.h"
+#include "UObject/ConstructorHelpers.h"
+
+ABallBase::ABallBase()
+{
+	PrimaryActorTick.bCanEverTick = true;
+
+	Sphere = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Sphere"));
+	SetRootComponent(Sphere);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	if (SphereMesh.Succeeded())
+	{
+		Sphere->SetStaticMesh(SphereMesh.Object);
+	}
+	Sphere->SetMobility(EComponentMobility::Movable);
+	Sphere->SetCollisionProfileName(TEXT("BlockAll"));
+	Sphere->SetGenerateOverlapEvents(true);
+}
+
+void ABallBase::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	const FVector Velocity = UKismetMathLibrary::Normal(Direction) * Speed * UGameplayStatics::GetWorldDeltaSeconds(this);
+	SetActorLocation(GetActorLocation() + Velocity, /*bSweep=*/true);
+}
+
+void ABallBase::NotifyHit(UPrimitiveComponent* MyComp, AActor* Other, UPrimitiveComponent* OtherComp, bool bSelfMoved,
+	FVector HitLocation, FVector HitNormal, FVector NormalImpulse, const FHitResult& Hit)
+{
+	Super::NotifyHit(MyComp, Other, OtherComp, bSelfMoved, HitLocation, HitNormal, NormalImpulse, Hit);
+
+	Direction = UKismetMathLibrary::MirrorVectorByNormal(Direction, HitNormal);
+}
