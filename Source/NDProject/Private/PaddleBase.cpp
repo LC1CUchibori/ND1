@@ -16,9 +16,10 @@
 // 録画用の開発機能（既定は無効）。
 // breakout.AutoPlay 1 = Paddle が Ball を自動で追いかけ、ボールが無ければ自動で Action（スペース）
 // breakout.AutoPlay 2 = 自動で Action し、Paddle は Ball をよける（ボールを落とすところの確認用）
+// breakout.AutoPlay 3 = 1球目はよけて落とし、2球目からは追いかける（残りボールの引き継ぎ確認用）
 static TAutoConsoleVariable<int32> CVarBreakoutAutoPlay(
 	TEXT("breakout.AutoPlay"), 0,
-	TEXT("Dev only: 1 = follow Ball + auto Action, 2 = avoid Ball + auto Action (default 0 = off)"));
+	TEXT("Dev only: 1 = follow, 2 = avoid, 3 = avoid first ball then follow; all with auto Action (default 0 = off)"));
 
 APaddleBase::APaddleBase()
 {
@@ -110,8 +111,8 @@ void APaddleBase::Tick(float DeltaSeconds)
 				Target = *It;
 			}
 		}
-		// ボールが無ければ 2 秒ごと（ゲームオーバー中は 4 秒後）にスペースキーと同じ処理
-		if (!Target && GameManager)
+		// ボールが無いとき・クリアしたときは 2 秒ごと（ゲームオーバー中は 4 秒後）にスペースキーと同じ処理
+		if (GameManager && (!Target || GameManager->IsCleared))
 		{
 			AutoActionTimer += DeltaSeconds;
 			if (AutoActionTimer >= (GameManager->IsGameOver ? 4.0f : 2.0f))
@@ -124,7 +125,8 @@ void APaddleBase::Tick(float DeltaSeconds)
 		{
 			AutoActionTimer = 0.0f;
 		}
-		if (Target && AutoPlay == 1)
+		const bool bAvoid = (AutoPlay == 2) || (AutoPlay == 3 && GameManager && GameManager->LeftBallNum >= 2);
+		if (Target && !bAvoid)
 		{
 			const double Dy = Target->GetActorLocation().Y - GetActorLocation().Y;
 			if (FMath::Abs(Dy) > 20.0)
@@ -132,7 +134,7 @@ void APaddleBase::Tick(float DeltaSeconds)
 				Move(FMath::Clamp(static_cast<float>(Dy / 100.0), -1.0f, 1.0f));
 			}
 		}
-		else if (Target && AutoPlay == 2)
+		else if (Target && bAvoid)
 		{
 			// Ball と反対側の壁へ逃げる
 			Move(Target->GetActorLocation().Y >= 0.0 ? -1.0f : 1.0f);

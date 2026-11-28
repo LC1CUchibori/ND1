@@ -1,4 +1,5 @@
 #include "GameManagerBase.h"
+#include "BreakoutGameInstanceBase.h"
 #include "Blueprint/UserWidget.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -7,6 +8,20 @@ AGameManagerBase::AGameManagerBase()
 {
 	PrimaryActorTick.bCanEverTick = false;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("DefaultSceneRoot"));
+}
+
+void AGameManagerBase::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// 前のレベルから残りボール数を引き継ぐ
+	if (UBreakoutGameInstanceBase* GameInstance = Cast<UBreakoutGameInstanceBase>(UGameplayStatics::GetGameInstance(this)))
+	{
+		if (GameInstance->IsValidBallNum())
+		{
+			LeftBallNum = GameInstance->LeftBallNum;
+		}
+	}
 }
 
 void AGameManagerBase::AddBlockNum()
@@ -84,6 +99,10 @@ void AGameManagerBase::Action()
 	{
 		LevelReset();
 	}
+	else if (IsCleared)
+	{
+		OpenNextLevel();
+	}
 	else
 	{
 		SpawnBall();
@@ -93,6 +112,16 @@ void AGameManagerBase::Action()
 int32 AGameManagerBase::GetLeftBallNum() const
 {
 	return LeftBallNum;
+}
+
+void AGameManagerBase::OpenNextLevel()
+{
+	if (UBreakoutGameInstanceBase* GameInstance = Cast<UBreakoutGameInstanceBase>(UGameplayStatics::GetGameInstance(this)))
+	{
+		// クリアした時点で出ているボールの分を戻す
+		GameInstance->LeftBallNum = LeftBallNum + 1;
+	}
+	UGameplayStatics::OpenLevel(this, NextLevelName);
 }
 
 void AGameManagerBase::LevelReset()

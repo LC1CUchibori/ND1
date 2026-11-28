@@ -55,4 +55,10 @@ void ABallBase::NotifyHit(UPrimitiveComponent* MyComp, AActor* Other, UPrimitive
 	Super::NotifyHit(MyComp, Other, OtherComp, bSelfMoved, HitLocation, HitNormal, NormalImpulse, Hit);
 
 	Direction = UKismetMathLibrary::MirrorVectorByNormal(Direction, HitNormal);
+
+	// Hit の最後に SE
+	if (KnockSound)
+	{
+		UGameplayStatics::PlaySound2D(this, KnockSound);
+	}
 }

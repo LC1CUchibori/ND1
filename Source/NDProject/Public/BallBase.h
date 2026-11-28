@@ -6,6 +6,7 @@
 #include "BallBase.generated.h"
 
 class UStaticMeshComponent;
+class USoundBase;
 
 UCLASS()
 class NDPROJECT_API ABallBase : public AActor
@@ -27,6 +28,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ball")
 	float Speed = 1000.0f;
 
+	// 当たったときの SE（Breakout_SE_Knock）
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ball")
+	TObjectPtr<USoundBase> KnockSound;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -38,7 +43,7 @@ protected:
 	// Tick：Normalize(Direction) × Speed × GetWorldDeltaSeconds + GetActorLocation → SetActorLocation(Sweep)
 	virtual void Tick(float DeltaSeconds) override;
 
-	// Hit イベント：Direction = MirrorVectorByNormal(Direction, HitNormal)
+	// Hit イベント：Direction = MirrorVectorByNormal(Direction, HitNormal) → PlaySound2D(Breakout_SE_Knock)
 	virtual void NotifyHit(UPrimitiveComponent* MyComp, AActor* Other, UPrimitiveComponent* OtherComp, bool bSelfMoved,
 		FVector HitLocation, FVector HitNormal, FVector NormalImpulse, const FHitResult& Hit) override;
 };

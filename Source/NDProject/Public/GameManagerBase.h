@@ -84,7 +84,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GameManager")
 	void SpawnBall();
 
-	// スペースキーで呼ばれる：IsGameOver なら LevelReset、そうでなければ SpawnBall
+	// スペースキーで呼ばれる：IsGameOver なら LevelReset、IsCleared なら OpenNextLevel、どちらでもなければ SpawnBall
 	UFUNCTION(BlueprintCallable, Category = "GameManager")
 	void Action();
 
@@ -94,4 +94,18 @@ public:
 	// OpenLevel(by Name, GetCurrentLevelName)
 	UFUNCTION(BlueprintCallable, Category = "GameManager")
 	void LevelReset();
+
+	// ---- 01_04 レベル切り替え ----
+
+	// 次に開くレベル名（インスタンス編集可能）
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GameManager|Level")
+	FName NextLevelName;
+
+	// GameInstance.LeftBallNum = LeftBallNum + 1 → OpenLevel(NextLevelName)
+	UFUNCTION(BlueprintCallable, Category = "GameManager")
+	void OpenNextLevel();
+
+protected:
+	// GetGameInstance → Cast(BreakoutGameInstance) → IsValidBallNum なら LeftBallNum を引き継ぐ
+	virtual void BeginPlay() override;
 };
