@@ -32,6 +32,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
 	TObjectPtr<UInputAction> IA_Move;
 
+	// スペースキー（Digital(bool)）
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+	TObjectPtr<UInputAction> IA_Action;
+
+	// BeginPlay で GetActorOfClass(GameManager) をセット
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Paddle")
+	TObjectPtr<class AGameManagerBase> GameManager;
+
 	// IA_Move の Triggered：VectorRight × ActionValue × Speed × GetWorldDeltaSeconds + GetActorLocation → SetActorLocation(Sweep)
 	UFUNCTION(BlueprintCallable, Category = "Paddle")
 	void Move(float ActionValue);
@@ -43,4 +51,10 @@ protected:
 
 private:
 	void OnMoveTriggered(const FInputActionValue& Value);
+
+	// IA_Action の Started → GameManager.Action
+	void OnActionStarted(const FInputActionValue& Value);
+
+	// 録画用の自動発射タイマー
+	float AutoActionTimer = 0.0f;
 };

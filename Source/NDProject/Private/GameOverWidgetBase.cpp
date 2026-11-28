@@ -36,6 +36,18 @@ void UGameOverWidgetBase::NativeOnInitialized()
 	BoxSlot->SetPosition(FVector2D(0.0f, 0.0f));
 	BoxSlot->SetAlignment(FVector2D(0.5f, 0.5f));
 	BoxSlot->SetAutoSize(true);
+
+	PushSpaceTextBox = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("PushSpaceTextBox"));
+	PushSpaceTextBox->SetText(FText::FromString(TEXT("Push SPACE to Restart")));
+	FSlateFontInfo PushFont = PushSpaceTextBox->GetFont();
+	PushFont.Size = 50;
+	PushSpaceTextBox->SetFont(PushFont);
+
+	UCanvasPanelSlot* PushSlot = Canvas->AddChildToCanvas(PushSpaceTextBox);
+	PushSlot->SetAnchors(FAnchors(0.5f, 0.5f));
+	PushSlot->SetPosition(FVector2D(0.0f, 200.0f));
+	PushSlot->SetAlignment(FVector2D(0.5f, 0.5f));
+	PushSlot->SetAutoSize(true);
 }
 
 void UGameOverWidgetBase::NativeConstruct()

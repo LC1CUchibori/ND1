@@ -54,8 +54,48 @@ void AGameManagerBase::ViewGameOverWidget()
 
 void AGameManagerBase::MissCount()
 {
-	if (!IsCleared)
+	IsBallSpawned = false;
+
+	if ((LeftBallNum <= 0) && !IsCleared)
 	{
 		ViewGameOverWidget();
+		IsGameOver = true;
 	}
+}
+
+void AGameManagerBase::SpawnBall()
+{
+	if ((LeftBallNum > 0) && !IsBallSpawned)
+	{
+		if (SpawnLocationActor && BallClass)
+		{
+			// MakeTransform(SpawnLocationActor の位置, 回転 0, スケール 1)
+			const FTransform SpawnTransform(FRotator::ZeroRotator, SpawnLocationActor->GetActorLocation(), FVector::OneVector);
+			GetWorld()->SpawnActor<AActor>(BallClass, SpawnTransform);
+			IsBallSpawned = true;
+			LeftBallNum = LeftBallNum - 1;
+		}
+	}
+}
+
+void AGameManagerBase::Action()
+{
+	if (IsGameOver)
+	{
+		LevelReset();
+	}
+	else
+	{
+		SpawnBall();
+	}
+}
+
+int32 AGameManagerBase::GetLeftBallNum() const
+{
+	return LeftBallNum;
+}
+
+void AGameManagerBase::LevelReset()
+{
+	UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)));
 }

@@ -19,6 +19,10 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "GameOverWidget")
 	TObjectPtr<UTextBlock> GameOverBox;
 
+	// 「Push SPACE to Restart」(Font 50, アンカー中央, SizeToContent)
+	UPROPERTY(BlueprintReadOnly, Category = "GameOverWidget")
+	TObjectPtr<UTextBlock> PushSpaceTextBox;
+
 	UFUNCTION(BlueprintCallable, Category = "GameOverWidget")
 	void PlayGameOverAnimation();
 
