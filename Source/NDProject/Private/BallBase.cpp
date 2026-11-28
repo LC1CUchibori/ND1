@@ -1,4 +1,5 @@
 #include "BallBase.h"
+#include "GameManagerBase.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Kismet/GameplayStatics.h"
@@ -19,6 +20,25 @@ ABallBase::ABallBase()
 	Sphere->SetMobility(EComponentMobility::Movable);
 	Sphere->SetCollisionProfileName(TEXT("BlockAll"));
 	Sphere->SetGenerateOverlapEvents(true);
+}
+
+void ABallBase::BeginPlay()
+{
+	Super::BeginPlay();
+	Sphere->OnComponentBeginOverlap.AddDynamic(this, &ABallBase::OnSphereBeginOverlap);
+}
+
+void ABallBase::OnSphereBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
+	int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	if (OtherComp && OtherComp->ComponentHasTag(TEXT("MissArea")))
+	{
+		if (AGameManagerBase* GameManager = Cast<AGameManagerBase>(UGameplayStatics::GetActorOfClass(this, AGameManagerBase::StaticClass())))
+		{
+			GameManager->MissCount();
+		}
+		Destroy();
+	}
 }
 
 void ABallBase::Tick(float DeltaSeconds)

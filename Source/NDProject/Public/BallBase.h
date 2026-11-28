@@ -28,6 +28,13 @@ public:
 	float Speed = 1000.0f;
 
 protected:
+	virtual void BeginPlay() override;
+
+	// Sphere の OnComponentBeginOverlap：ComponentHasTag(OtherComp, "MissArea") なら GameManager.MissCount → DestroyActor
+	UFUNCTION()
+	void OnSphereBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+
 	// Tick：Normalize(Direction) × Speed × GetWorldDeltaSeconds + GetActorLocation → SetActorLocation(Sweep)
 	virtual void Tick(float DeltaSeconds) override;
 
